@@ -1,0 +1,55 @@
+name: MatrixDash
+options:
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+  xcodeVersion: "16.0"
+  bundleIdPrefix: ai.openclaw
+
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+
+packages: {}
+
+targets:
+  DashboardHost:
+    type: application
+    platform: macOS
+    sources:
+      - path: mac/DashboardHost
+      - path: shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.openclaw.MatrixDash.DashboardHost
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+    info:
+      path: mac/Info.plist
+      properties:
+        CFBundleDisplayName: DashboardHost
+        LSUIElement: true
+        NSLocalNetworkUsageDescription: "Used to serve local metrics to your iPhone dashboard."
+    scheme:
+      testTargets: []
+
+  DashboardClient:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/DashboardClient
+      - path: shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.openclaw.MatrixDash.DashboardClient
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+    info:
+      path: ios/Info.plist
+      properties:
+        CFBundleDisplayName: MatrixDash
+        NSLocalNetworkUsageDescription: "Discover and connect to your Mac on the local network."
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresPersistentWiFi: true
+    scheme:
+      testTargets: []

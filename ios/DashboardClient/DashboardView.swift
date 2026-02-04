@@ -4,6 +4,8 @@ struct DashboardView: View {
     @StateObject var client = MetricsClient()
     let theme: MatrixTheme = .default
 
+    @State private var showSettings: Bool = false
+
     @State private var cpuSeries: [TimeSeriesPoint] = []
     @State private var rxSeries: [TimeSeriesPoint] = []
     @State private var txSeries: [TimeSeriesPoint] = []
@@ -23,15 +25,19 @@ struct DashboardView: View {
             .padding(10)
         }
         .onAppear {
-            // You can hardcode your Mac IP here for speed, or set it in Settings UI later.
+            // Default endpoint can be set from Settings (persisted). If empty, fall back to last-known LAN IP.
             if client.endpoint.isEmpty {
-                client.endpoint = "http://192.168.31.182:7331/metrics"
+                client.endpoint = EndpointStore.load() ?? "http://192.168.31.182:7331/metrics"
             }
             client.startPolling(every: 1.0)
         }
         .onChange(of: client.latest?.ts ?? 0) { _, _ in
             guard let m = client.latest else { return }
             ingest(m)
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView(client: client)
+                .preferredColorScheme(.dark)
         }
     }
 
@@ -50,6 +56,14 @@ struct DashboardView: View {
             Text(client.status.uppercased())
                 .font(.custom(theme.fontName, size: 12).monospaced())
                 .foregroundStyle(client.status == "ok" ? theme.glow : .orange)
+
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .foregroundStyle(.white.opacity(0.75))
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 4)
     }
