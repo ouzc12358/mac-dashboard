@@ -15,6 +15,7 @@ struct SettingsView: View {
                 Section("UI") {
                     Picker("Layout", selection: $uiMode) {
                         Text("Simple").tag("simple")
+                        Text("Cards").tag("cards")
                         Text("Dense").tag("dense")
                     }
                     .pickerStyle(.segmented)

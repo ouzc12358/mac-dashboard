@@ -3,7 +3,7 @@ import Darwin
 
 /// Best-effort metrics with normal user privileges.
 final class MetricsCollector: ObservableObject {
-    private var lastNet: (rx: UInt64, tx: UInt64, ts: TimeInterval)?
+    private var lastNetByIface: [String: (rx: UInt64, tx: UInt64, ts: TimeInterval)] = [:]
 
     func snapshot(host: String) -> DashboardEnvelope {
         let ts = Date().timeIntervalSince1970
@@ -110,55 +110,70 @@ final class MetricsCollector: ObservableObject {
     // MARK: Network
 
     private func networkBps(preferInterfacePrefix: String) -> (rxBps: Double, txBps: Double, iface: String) {
-        // Choose a likely primary interface: en0 (Wi‑Fi) first.
-        let candidates = ["en0", "en1", "en2"]
-        let iface = candidates.first(where: { hasInterface($0) }) ?? "en0"
-
         let now = Date().timeIntervalSince1970
-        let (rx, tx) = interfaceBytes(iface)
 
-        defer { lastNet = (rx, tx, now) }
+        // Pull counters for all interfaces.
+        let samples = allInterfaceBytes()
 
-        guard let last = lastNet else {
-            return (0, 0, iface)
+        var best: (iface: String, rxBps: Double, txBps: Double, score: Double)?
+
+        for s in samples {
+            // Ignore loopback and tunnels.
+            if s.name.hasPrefix("lo") { continue }
+            if s.name.hasPrefix("utun") { continue }
+            if s.name.hasPrefix("llw") { continue }
+            if s.name.hasPrefix("awdl") { continue }
+
+            let last = lastNetByIface[s.name]
+            let dt = max(0.001, now - (last?.ts ?? now))
+            let rxBps = last == nil ? 0 : Double(s.rx &- (last?.rx ?? 0)) / dt
+            let txBps = last == nil ? 0 : Double(s.tx &- (last?.tx ?? 0)) / dt
+
+            // Favor 'en' interfaces when score ties.
+            let base = max(0, rxBps) + max(0, txBps)
+            let score = base + (s.name.hasPrefix(preferInterfacePrefix) ? 1.0 : 0.0)
+
+            if best == nil || score > best!.score {
+                best = (s.name, max(0, rxBps), max(0, txBps), score)
+            }
         }
-        let dt = max(0.001, now - last.ts)
-        let rxBps = Double(rx &- last.rx) / dt
-        let txBps = Double(tx &- last.tx) / dt
-        return (max(0, rxBps), max(0, txBps), iface)
+
+        // Update history.
+        for s in samples {
+            lastNetByIface[s.name] = (s.rx, s.tx, now)
+        }
+
+        if let best {
+            return (best.rxBps, best.txBps, best.iface)
+        }
+
+        return (0, 0, "-")
     }
 
-    private func hasInterface(_ name: String) -> Bool {
-        var addrs: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&addrs) == 0, let first = addrs else { return false }
-        defer { freeifaddrs(addrs) }
-
-        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
-            let ifaName = String(cString: ptr.pointee.ifa_name)
-            if ifaName == name { return true }
-        }
-        return false
+    private struct IfaceSample {
+        var name: String
+        var rx: UInt64
+        var tx: UInt64
     }
 
-    private func interfaceBytes(_ name: String) -> (UInt64, UInt64) {
+    private func allInterfaceBytes() -> [IfaceSample] {
         var addrs: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&addrs) == 0, let first = addrs else { return (0, 0) }
+        guard getifaddrs(&addrs) == 0, let first = addrs else { return [] }
         defer { freeifaddrs(addrs) }
 
-        var rx: UInt64 = 0
-        var tx: UInt64 = 0
+        var out: [String: IfaceSample] = [:]
 
         for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
             let ifa = ptr.pointee
-            let ifaName = String(cString: ifa.ifa_name)
-            guard ifaName == name else { continue }
             guard let data = ifa.ifa_data else { continue }
+            let name = String(cString: ifa.ifa_name)
             let ifd = data.assumingMemoryBound(to: if_data.self).pointee
-            rx = UInt64(ifd.ifi_ibytes)
-            tx = UInt64(ifd.ifi_obytes)
-            break
+            let rx = UInt64(ifd.ifi_ibytes)
+            let tx = UInt64(ifd.ifi_obytes)
+            out[name] = IfaceSample(name: name, rx: rx, tx: tx)
         }
-        return (rx, tx)
+
+        return Array(out.values)
     }
 
     // MARK: Disk

@@ -86,6 +86,8 @@ struct DashboardView: View {
         Group {
             if uiMode == "dense" {
                 overviewGrid
+            } else if uiMode == "cards" {
+                cardsGrid
             } else {
                 simpleGrid
             }
@@ -129,6 +131,62 @@ struct DashboardView: View {
                 subtitle: "free • used \(pct(spaceUsedRatio())) of \(bytes(client.latest?.disk.totalBytes ?? 0))",
                 chart: nil,
                 style: .large
+            )
+        }
+    }
+
+    private var cardsGrid: some View {
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+        let rx = client.latest?.net.rxBps ?? 0
+        let tx = client.latest?.net.txBps ?? 0
+        let iface = client.latest?.net.iface ?? "-"
+
+        return LazyVGrid(columns: cols, spacing: 10) {
+            MetricCardView(
+                title: "CPU",
+                valueText: pct(client.latest?.cpu.total ?? 0),
+                subtitle: "load \(fmt(client.latest?.cpu.load1 ?? 0))/\(fmt(client.latest?.cpu.load5 ?? 0))/\(fmt(client.latest?.cpu.load15 ?? 0))",
+                chart: AnyView(SparkChart(points: cpuSeries, color: theme.glow))
+            )
+
+            MetricCardView(
+                title: "NETWORK",
+                valueText: "↓\(bps(rx))",
+                subtitle: "↑\(bps(tx)) • \(iface)",
+                chart: AnyView(
+                    ZStack {
+                        SparkChart(points: rxSeries, color: theme.glow.opacity(0.9))
+                        SparkChart(points: txSeries, color: .white.opacity(0.65))
+                    }
+                )
+            )
+
+            MetricCardView(
+                title: "SYSTEM",
+                valueText: client.latest?.host ?? "-",
+                subtitle: "wifi \(client.latest?.net.iface ?? "-") • disk \(bytes(client.latest?.disk.totalBytes ?? 0))",
+                chart: nil
+            )
+
+            MetricCardView(
+                title: "MEMORY",
+                valueText: bytes(client.latest?.mem.usedBytes ?? 0),
+                subtitle: "total \(bytes(client.latest?.mem.totalBytes ?? 0)) • swap \(bytes(client.latest?.mem.swapUsedBytes ?? 0))",
+                chart: AnyView(SparkChart(points: memSeries, color: theme.glow))
+            )
+
+            MetricCardView(
+                title: "STORAGE",
+                valueText: pct(spaceUsedRatio()),
+                subtitle: "free \(bytes(client.latest?.disk.freeBytes ?? 0))",
+                chart: nil
+            )
+
+            MetricCardView(
+                title: "STATUS",
+                valueText: client.status.uppercased(),
+                subtitle: nil,
+                chart: nil
             )
         }
     }
