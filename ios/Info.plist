@@ -22,6 +22,11 @@
 	<string>1</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Discover and connect to your Mac on the local network.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInLocalNetworks</key>
+		<true/>
+	</dict>
 	<key>UIRequiresPersistentWiFi</key>
 	<true/>
 	<key>UISupportedInterfaceOrientations</key>

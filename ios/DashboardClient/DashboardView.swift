@@ -25,6 +25,9 @@ struct DashboardView: View {
                 content
             }
             .padding(10)
+            .overlay(alignment: .bottom) {
+                statusBanner
+            }
         }
         .onAppear {
             // Default endpoint can be set from Settings (persisted). If empty, fall back to last-known LAN IP.
@@ -68,6 +71,40 @@ struct DashboardView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 4)
+    }
+
+    private var statusBanner: some View {
+        // If we have no payload yet, or we're in an error state, show a small actionable hint.
+        let show = client.latest == nil || (client.status != "ok" && client.status != "polling")
+        return Group {
+            if show {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(client.latest == nil ? "NO DATA" : client.status.uppercased())
+                        .font(.custom(theme.fontName, size: 11).monospaced())
+                        .foregroundStyle(.orange)
+
+                    Text("Check: DashboardHost running on your Mac, same Wi‑Fi, endpoint reachable.")
+                        .font(.custom(theme.fontName, size: 11).monospaced())
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(2)
+
+                    Text(client.endpoint)
+                        .font(.custom(theme.fontName, size: 10).monospaced())
+                        .foregroundStyle(.white.opacity(0.45))
+                        .lineLimit(1)
+                }
+                .padding(10)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color.black.opacity(0.55))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(.orange.opacity(0.7), lineWidth: 1)
+                        )
+                )
+                .padding(.bottom, 6)
+            }
+        }
     }
 
     private var backgroundView: some View {
