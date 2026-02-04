@@ -4,6 +4,9 @@ struct DashboardView: View {
     @StateObject var client = MetricsClient()
     let theme: MatrixTheme = .default
 
+    @AppStorage("dashboard.uiMode") private var uiMode: String = "simple" // simple | dense
+    @AppStorage("dashboard.background") private var background: String = "plain" // plain | matrix
+
     @State private var showSettings: Bool = false
 
     @State private var cpuSeries: [TimeSeriesPoint] = []
@@ -15,12 +18,11 @@ struct DashboardView: View {
 
     var body: some View {
         ZStack {
-            MatrixRainView(theme: theme, density: 60, speed: 0.55)
-                .opacity(0.8)
+            backgroundView
 
             VStack(spacing: 10) {
                 header
-                overviewGrid
+                content
             }
             .padding(10)
         }
@@ -66,6 +68,69 @@ struct DashboardView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 4)
+    }
+
+    private var backgroundView: some View {
+        Group {
+            if background == "matrix" {
+                MatrixRainView(theme: theme, density: 45, speed: 0.5)
+                    .opacity(0.7)
+            } else {
+                theme.background
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    private var content: some View {
+        Group {
+            if uiMode == "dense" {
+                overviewGrid
+            } else {
+                simpleGrid
+            }
+        }
+    }
+
+    private var simpleGrid: some View {
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
+        let rx = client.latest?.net.rxBps ?? 0
+        let tx = client.latest?.net.txBps ?? 0
+        let iface = client.latest?.net.iface ?? "-"
+
+        return LazyVGrid(columns: cols, spacing: 10) {
+            MetricCardView(
+                title: "CPU",
+                valueText: pct(client.latest?.cpu.total ?? 0),
+                subtitle: "load \(fmt(client.latest?.cpu.load1 ?? 0))/\(fmt(client.latest?.cpu.load5 ?? 0))/\(fmt(client.latest?.cpu.load15 ?? 0))",
+                chart: nil,
+                style: .large
+            )
+
+            MetricCardView(
+                title: "MEM",
+                valueText: bytes(client.latest?.mem.usedBytes ?? 0),
+                subtitle: "total \(bytes(client.latest?.mem.totalBytes ?? 0)) • swap \(bytes(client.latest?.mem.swapUsedBytes ?? 0))",
+                chart: nil,
+                style: .large
+            )
+
+            MetricCardView(
+                title: "NET",
+                valueText: "↓\(bps(rx))",
+                subtitle: "↑\(bps(tx)) • \(iface)",
+                chart: nil,
+                style: .large
+            )
+
+            MetricCardView(
+                title: "DISK",
+                valueText: bytes(client.latest?.disk.freeBytes ?? 0),
+                subtitle: "free • used \(pct(spaceUsedRatio())) of \(bytes(client.latest?.disk.totalBytes ?? 0))",
+                chart: nil,
+                style: .large
+            )
+        }
     }
 
     private var overviewGrid: some View {
@@ -115,17 +180,29 @@ struct DashboardView: View {
                 title: "SPACE",
                 valueText: pct(spaceUsedRatio()),
                 subtitle: "free \(bytes(client.latest?.disk.freeBytes ?? 0))",
-                chart: AnyView(EmptyView())
+                chart: nil
             )
 
-            MetricCardView(title: "RX", valueText: bps(client.latest?.net.rxBps ?? 0), subtitle: nil,
-                          chart: AnyView(SparkChart(points: rxSeries, color: theme.glow)))
+            MetricCardView(
+                title: "RX",
+                valueText: bps(client.latest?.net.rxBps ?? 0),
+                subtitle: nil,
+                chart: AnyView(SparkChart(points: rxSeries, color: theme.glow))
+            )
 
-            MetricCardView(title: "TX", valueText: bps(client.latest?.net.txBps ?? 0), subtitle: nil,
-                          chart: AnyView(SparkChart(points: txSeries, color: .white.opacity(0.7))))
+            MetricCardView(
+                title: "TX",
+                valueText: bps(client.latest?.net.txBps ?? 0),
+                subtitle: nil,
+                chart: AnyView(SparkChart(points: txSeries, color: .white.opacity(0.7)))
+            )
 
-            MetricCardView(title: "UPTIME", valueText: "-", subtitle: nil,
-                          chart: AnyView(EmptyView()))
+            MetricCardView(
+                title: "UPTIME",
+                valueText: "-",
+                subtitle: nil,
+                chart: nil
+            )
         }
     }
 

@@ -44,10 +44,10 @@ final class MetricsCollector: ObservableObject {
         let stride = Int(CPU_STATE_MAX)
         for i in 0..<Int(numCPU) {
             let base = i * stride
-            user += UInt64(cpuInfo[base + CPU_STATE_USER])
-            sys  += UInt64(cpuInfo[base + CPU_STATE_SYSTEM])
-            idle += UInt64(cpuInfo[base + CPU_STATE_IDLE])
-            nice += UInt64(cpuInfo[base + CPU_STATE_NICE])
+            user += UInt64(cpuInfo[base + Int(CPU_STATE_USER)])
+            sys  += UInt64(cpuInfo[base + Int(CPU_STATE_SYSTEM)])
+            idle += UInt64(cpuInfo[base + Int(CPU_STATE_IDLE)])
+            nice += UInt64(cpuInfo[base + Int(CPU_STATE_NICE)])
         }
 
         guard let last = lastCPU else {
