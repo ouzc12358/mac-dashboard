@@ -16,6 +16,7 @@
 		81F9C829F93AAB92D01965F0 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72D6AFAB52FB88DEC72E9978 /* DashboardView.swift */; };
 		89B4EDF06AF24853EE798530 /* MetricsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 681030804013A16280EC4C3C /* MetricsClient.swift */; };
 		BD3D193A7960414EC4E8905A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6256C7B617C5834CD50CE0A /* SettingsView.swift */; };
+		C1D2E3F40123456789ABCDEF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C1D2E3F50123456789ABCDEF /* Assets.xcassets */; };
 		C6B7424232454167C1F154FC /* DashboardClientApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8473C5681A91B4CD79BF5549 /* DashboardClientApp.swift */; };
 		D4D492AA1F72D13DD5BB3396 /* Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36D64D7E94CE0F4B1C280EC9 /* Metrics.swift */; };
 		DECA9E29E6B63C759AE578AF /* Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36D64D7E94CE0F4B1C280EC9 /* Metrics.swift */; };
@@ -37,6 +38,7 @@
 		AFECBB130F1D6785FFAAB445 /* MetricCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricCardView.swift; sourceTree = "<group>"; };
 		BE0D0C78B734829041CF0005 /* DashboardClient.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DashboardClient.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BF0F81A2A993CB366EBB2BA5 /* MatrixTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatrixTheme.swift; sourceTree = "<group>"; };
+		C1D2E3F50123456789ABCDEF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C6256C7B617C5834CD50CE0A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F002C527255D4BAC880D9CCF /* EndpointStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -83,6 +85,7 @@
 		EC70D4298066859BCDD9EE4F /* DashboardClient */ = {
 			isa = PBXGroup;
 			children = (
+				C1D2E3F50123456789ABCDEF /* Assets.xcassets */,
 				8473C5681A91B4CD79BF5549 /* DashboardClientApp.swift */,
 				72D6AFAB52FB88DEC72E9978 /* DashboardView.swift */,
 				F002C527255D4BAC880D9CCF /* EndpointStore.swift */,
@@ -122,6 +125,7 @@
 			buildConfigurationList = 7BE392DDBE22085BCFCA12F2 /* Build configuration list for PBXNativeTarget "DashboardClient" */;
 			buildPhases = (
 				64FDB4323D0344338CBC4B98 /* Sources */,
+				C1D2E3F60123456789ABCDEF /* Resources */,
 			);
 			buildRules = (
 			);
@@ -141,7 +145,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 2620;
+				LastUpgradeCheck = 1600;
 			};
 			buildConfigurationList = 4FB00B1A0326712C427A9422 /* Build configuration list for PBXProject "MatrixDash" */;
 			compatibilityVersion = "Xcode 14.0";
@@ -161,6 +165,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C1D2E3F60123456789ABCDEF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1D2E3F40123456789ABCDEF /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1FDF9EA234BE57C101711BA4 /* Sources */ = {
@@ -199,7 +214,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = mac/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -225,7 +239,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ai.openclaw.MatrixDash.DashboardClient;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -234,7 +248,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = mac/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -260,7 +273,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ai.openclaw.MatrixDash.DashboardClient;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -298,11 +311,9 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -323,7 +334,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -364,11 +374,9 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -382,7 +390,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;

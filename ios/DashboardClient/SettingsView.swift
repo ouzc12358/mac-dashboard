@@ -4,7 +4,6 @@ struct SettingsView: View {
     @ObservedObject var client: MetricsClient
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("dashboard.uiMode") private var uiMode: String = "simple" // simple | dense
     @AppStorage("dashboard.background") private var background: String = "plain" // plain | matrix
 
     @State private var endpoint: String = ""
@@ -13,16 +12,9 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("UI") {
-                    Picker("Layout", selection: $uiMode) {
-                        Text("Simple").tag("simple")
-                        Text("Cards").tag("cards")
-                        Text("Dense").tag("dense")
-                    }
-                    .pickerStyle(.segmented)
-
-                    Picker("Background", selection: $background) {
-                        Text("Plain").tag("plain")
-                        Text("Matrix").tag("matrix")
+                    Picker("Render", selection: $background) {
+                        Text("Classic").tag("plain")
+                        Text("Matrix Stream").tag("matrix")
                     }
                     .pickerStyle(.segmented)
                 }

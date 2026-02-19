@@ -20,6 +20,7 @@ final class HTTPServer: ObservableObject {
     func start() {
         do {
             let listener = try NWListener(using: .tcp, on: port)
+            listener.service = .init(name: Host.current().localizedName ?? "DashboardHost", type: "_matrixdash._tcp")
             self.listener = listener
 
             listener.newConnectionHandler = { [weak self] conn in

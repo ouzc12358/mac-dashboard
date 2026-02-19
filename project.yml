@@ -42,14 +42,28 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.openclaw.MatrixDash.DashboardClient
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: 1
     info:
       path: ios/Info.plist
       properties:
         CFBundleDisplayName: MatrixDash
         NSLocalNetworkUsageDescription: "Discover and connect to your Mac on the local network."
+        NSBonjourServices:
+          - "_matrixdash._tcp"
+        UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~iphone:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UIRequiresPersistentWiFi: true
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
     scheme:
       testTargets: []
