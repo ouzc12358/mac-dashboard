@@ -1,42 +1,65 @@
-# Mac mini → iPhone Dashboard (P0)
+# MatrixDash (Mac mini -> iPhone Dashboard)
 
-目标：iPhone 13 作为常驻监控屏（Matrix 主题、3×3 密布局、横屏锁定），Mac mini 作为数据源。
+把 Mac mini 的实时状态显示到 iPhone 横屏全屏仪表盘，支持 `Classic` / `Matrix Stream` 双模式。
 
-> P0 为了最快跑起来：**HTTP 轮询（1s）** 而不是 WebSocket 推送。
-> 后续需要的话再升级成 WebSocket（SwiftNIO）/配对码。
+## v0.01 当前能力
+- macOS 端 `DashboardHost`（菜单栏应用）提供局域网指标服务：`GET /metrics`（默认端口 `7331`）
+- iOS 端 `DashboardClient` 自动通过 Bonjour 发现主机（`_matrixdash._tcp`），也支持手动 endpoint
+- iPhone 端强制横屏、全屏显示（隐藏状态栏），并处理刘海安全区
+- UI 模式：
+  - `Classic`：多卡片指标面板
+  - `Matrix Stream`：电影风全屏数据流（无面板）
+- 指标数据包含：
+  - CPU：总占用、Load(1/5/15)、每核心占用、物理/逻辑核心数
+  - 内存：used/total、swap、active/inactive/wired/compressed
+  - 网络：rx/tx Bps、接口名、主 IP
+  - 磁盘：总量/已用/剩余
+  - 系统：thermal pressure、host info（型号、系统版本、uptime）
+  - 进程：Top CPU/内存进程
 
-## 结构
-- `shared/`：两端共用的数据模型（Codable）
-- `mac/DashboardHost/`：macOS 端（菜单栏 App + 本地 HTTP 服务）代码文件
-- `ios/DashboardClient/`：iOS 端（SwiftUI + Matrix 背景 + Charts）代码文件
+## 项目结构
+- `shared/`：共享数据模型（`DashboardEnvelope`）
+- `mac/DashboardHost/`：macOS 数据采集与 HTTP 服务
+- `ios/DashboardClient/`：iOS 客户端 UI 与轮询逻辑
+- `MatrixDash.xcodeproj`：统一工程（无需再手动新建项目）
 
-## 你要在 Xcode 里做的事（一次性）
+## 快速开始
 
-### 1) 创建 macOS 菜单栏 App
-1. Xcode → New Project → **App (macOS)**
-2. Product Name: `DashboardHost`
-3. Interface: SwiftUI, Language: Swift
-4. 勾选 **App Sandbox**（默认即可）
-5. 把 `dashboard/mac/DashboardHost/*.swift` 拖进项目（Copy items if needed ✅）
+### 方式 A：使用 Release 安装包
+1. 打开 release 页面：<https://github.com/ouzc12358/mac-dashboard/releases/tag/v0.01>
+2. 下载并安装：
+   - `DashboardHost-v0.01-unsigned.pkg`（macOS）
+   - `DashboardClient-v0.01-debug-iphoneos.ipa`（iOS）
+3. 启动 Mac 端后，菜单栏会显示服务状态。
 
-运行后，菜单栏会出现 `⎔` 图标。点开可看到服务状态与本机 URL。
+注意：
+- `pkg` 目前是 unsigned（未 notarize），首次打开可能需要在系统安全设置中允许。
+- `ipa` 为 debug-iphoneos 包，安装能力取决于包内签名和 provisioning 设备范围。
 
-### 2) 创建 iOS App
-1. Xcode → New Project → **App (iOS)**
-2. Product Name: `DashboardClient`
-3. Interface: SwiftUI, Language: Swift
-4. Deployment Target：按你当前 Xcode 默认（iOS 26.1）
-5. 把 `dashboard/ios/DashboardClient/*.swift` 拖进项目（Copy items if needed ✅）
+### 方式 B：Xcode 直接运行（推荐开发/调试）
+1. 打开 `MatrixDash.xcodeproj`
+2. 运行 `DashboardHost`（目标：My Mac）
+3. 运行 `DashboardClient`（目标：iPhone 真机）
+4. 确保 iPhone 和 Mac 在同一局域网
 
-### 3) 共享模型
-把 `dashboard/shared/Metrics.swift` 同时拖进两个项目（Copy ✅）。
+## 使用说明
+1. 首次打开 iOS 客户端会自动发现 Mac；若失败可在 Settings 手动填写：
+   - `http://<mac-ip>:7331/metrics`
+2. 在 Settings -> `Render` 切换模式：
+   - `Classic`
+   - `Matrix Stream`
+3. `Matrix Stream` 下可三击或长按打开设置。
 
-## 运行方式
-- 先跑 macOS 的 `DashboardHost`（会在局域网开放 `http://<mac-ip>:7331/metrics`）
-- 再跑 iOS 的 `DashboardClient`：设置里填 `http://<mac-ip>:7331/metrics`，保存后即可看到 1s 刷新曲线。
+## 接口说明
+- Endpoint: `GET /metrics`
+- 示例：
 
-## 下一步（P1）
-- Bonjour 自动发现（免填 IP）
-- 磁盘 I/O（读写 B/s）
-- 进程列表 Top CPU/Top Mem
-- Matrix 主题配置（颜色/雨密度/扫描线）可导出 JSON
+```bash
+curl http://<mac-ip>:7331/metrics
+```
+
+返回 JSON 主体见 `shared/Metrics.swift` 中 `DashboardEnvelope` 定义。
+
+## 说明
+- 当前数据传输是 HTTP 轮询（默认 1s）。
+- 目标是稳定、低依赖运行，不引入第三方网络框架。
